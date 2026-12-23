@@ -77,6 +77,7 @@ variants. The Swift app exposes them via the semantic token API in
 | Integration: opencode | `opencodeBadge`                                         | Setup/install accents, blue family across themes |
 | Integration: pi    | `piBadge`                                                  | Setup/install accents, teal family across themes |
 | Integration: codex | `codexBadge`                                               | Setup/install accents, gold/bronze family        |
+| Integration: MiniMax Code | `minimaxBadge`                                      | Setup/install accents, green family across themes |
 | Primary text       | `textPrimary`                                              | Project names, header titles                     |
 | Secondary text     | `textSecondary`                                            | Branch, meta, "Working" status label             |
 | Muted text         | `textMuted`                                                | Timestamps, idle status, footer                  |
@@ -120,6 +121,7 @@ working session.
 | opencodeBadge      | `#5C8AB8` | `#2D5A82` |
 | piBadge            | `#6EAEA8` | `#346B66` |
 | codexBadge         | `#D4A84A` | `#8B6914` |
+| minimaxBadge       | `#6FB87A` | `#2F7D3C` |
 
 ### Palette: Tokyo Night _(default; mirrored on cctop.app)_
 
@@ -142,6 +144,7 @@ working session.
 | opencodeBadge      | `#7AA2F7` | `#3A5BA0` |
 | piBadge            | `#5DBFB1` | `#1F6B5D` |
 | codexBadge         | `#E0AF68` | `#7B5A1F` |
+| minimaxBadge       | `#9ED88A` | `#3F7A2E` |
 
 ### Palette: Gruvbox
 
@@ -164,6 +167,7 @@ working session.
 | opencodeBadge      | `#83A598` | `#076678` |
 | piBadge            | `#8EC07C` | `#427B58` |
 | codexBadge         | `#C58940` | `#7A4F0E` |
+| minimaxBadge       | `#B8BB26` | `#6F7314` |
 
 ### Palette: Nord
 
@@ -186,6 +190,7 @@ working session.
 | opencodeBadge      | `#81A1C1` | `#5E81AC` |
 | piBadge            | `#8FBCBB` | `#4C7271` |
 | codexBadge         | `#EBCB8B` | `#8B6914` |
+| minimaxBadge       | `#A3BE8C` | `#4E7A35` |
 
 ### Web tokens (cctop.app — Tokyo Night dark only)
 

@@ -29,6 +29,9 @@ struct SourceBadgeView: View {
 #Preview("Pi") {
     SourceBadgeView(badge: .pi).padding()
 }
+#Preview("MiniMax") {
+    SourceBadgeView(badge: .minimax).padding()
+}
 #Preview("All variants") {
     VStack(alignment: .leading, spacing: 12) {
         SourceBadgeView(badge: .cc)
@@ -36,6 +39,7 @@ struct SourceBadgeView: View {
         SourceBadgeView(badge: .codex)
         SourceBadgeView(badge: .opencode)
         SourceBadgeView(badge: .pi)
+        SourceBadgeView(badge: .minimax)
     }
     .padding()
 }

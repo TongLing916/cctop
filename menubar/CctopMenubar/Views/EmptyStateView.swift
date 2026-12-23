@@ -244,6 +244,8 @@ struct EmptyStateView: View {
         case .codex:
             runCodexInstall()
             return
+        case .minimax:
+            success = pluginManager.installMinimaxPlugin()
         }
         handleInstallResult(agent: agent, success: success)
     }
@@ -298,6 +300,7 @@ struct EmptyStateView: View {
         case .opencode:   return pluginManager.ocConfigExists
         case .pi:         return pluginManager.piConfigExists
         case .codex:      return pluginManager.codexConfigExists
+        case .minimax:    return pluginManager.minimaxConfigExists
         }
     }
 
@@ -307,6 +310,7 @@ struct EmptyStateView: View {
         case .opencode:   return pluginManager.ocInstalled
         case .pi:         return pluginManager.piInstalled
         case .codex:      return pluginManager.codexInstalled
+        case .minimax:    return pluginManager.minimaxInstalled
         }
     }
 
@@ -314,6 +318,7 @@ struct EmptyStateView: View {
         switch agent {
         case .opencode: return pluginManager.ocNeedsUpdate
         case .codex:    return pluginManager.codexNeedsUpdate
+        case .minimax:  return pluginManager.minimaxNeedsUpdate
         default:        return false
         }
     }
@@ -330,7 +335,7 @@ struct EmptyStateView: View {
 // MARK: - AgentKind
 
 private enum AgentKind: String, CaseIterable, Hashable {
-    case claudeCode, opencode, pi, codex
+    case claudeCode, opencode, pi, codex, minimax
 
     var displayName: String {
         switch self {
@@ -338,6 +343,7 @@ private enum AgentKind: String, CaseIterable, Hashable {
         case .opencode:   return "opencode"
         case .pi:         return "pi"
         case .codex:      return "Codex CLI / Desktop"
+        case .minimax:    return "MiniMax Code"
         }
     }
 
@@ -347,6 +353,7 @@ private enum AgentKind: String, CaseIterable, Hashable {
         case .opencode:   return .opencodeBadge
         case .pi:         return .piBadge
         case .codex:      return .codexBadge
+        case .minimax:    return .minimaxBadge
         }
     }
 }
@@ -358,7 +365,8 @@ private func previewPluginManager(
     cc: Bool = false, oc: Bool = false, ocConfig: Bool = false,
     pi: Bool = false, piConfig: Bool = false,
     codex: Bool = false, codexConfig: Bool = false,
-    codexHookStatus: CodexHookStatus = .notInstalled
+    codexHookStatus: CodexHookStatus = .notInstalled,
+    minimax: Bool = false, minimaxConfig: Bool = false
 ) -> PluginManager {
     let pm = PluginManager(homeDirectory: URL(fileURLWithPath: "/nonexistent"), refreshOnInit: false)
     pm.ccInstalled = cc
@@ -369,6 +377,8 @@ private func previewPluginManager(
     pm.codexInstalled = codex
     pm.codexConfigExists = codexConfig
     pm.codexHookStatus = codexHookStatus
+    pm.minimaxInstalled = minimax
+    pm.minimaxConfigExists = minimaxConfig
     return pm
 }
 
@@ -455,6 +465,14 @@ private func previewPluginManager(
 #Preview("Pi only") {
     EmptyStateView(
         pluginManager: previewPluginManager(pi: true, piConfig: true)
+    )
+    .frame(width: 320)
+    .background(Color.panelBackground)
+}
+
+#Preview("MiniMax only") {
+    EmptyStateView(
+        pluginManager: previewPluginManager(minimax: true, minimaxConfig: true)
     )
     .frame(width: 320)
     .background(Color.panelBackground)

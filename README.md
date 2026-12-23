@@ -74,6 +74,14 @@ view and a reliable jump target.
       <br><sub>pi extension events</sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="25%">
+      <a href="https://www.minimax.io/">
+        <strong>MiniMax Code</strong>
+      </a>
+      <br><sub>MiniMax Code plugin events</sub>
+    </td>
+  </tr>
 </table>
 
 ## Jump Support
@@ -84,6 +92,7 @@ the most specific place it can.
 - **Targets the exact session:** [iTerm2](https://iterm2.com/), [Warp](https://www.warp.dev/terminal), [cmux](https://cmux.com/), [Kitty](https://sw.kovidgoyal.net/kitty/), [Ghostty](https://ghostty.org/), [Terminal](https://support.apple.com/guide/terminal/welcome/mac), [Codex Desktop](https://developers.openai.com/codex/app), [Herdr](https://github.com/ogulcancelik/herdr), [Zellij](https://zellij.dev/), [tmux](https://tmux.us/). cctop jumps to the right window, tab, pane, surface, or desktop thread.
 - **Opens the project:** [VS Code](https://code.visualstudio.com/), [Cursor](https://cursor.com/), [Windsurf](https://windsurf.com/download), [Zed](https://zed.dev/). cctop focuses the editor window, using the workspace file if present.
 - **Activates the app:** [Claude Desktop](https://claude.com/download) and other detected macOS apps. cctop brings the app to the front so you can find the tab manually.
+- **Opens the project workspace:** [MiniMax Code](https://www.minimax.io/). MiniMax Code has no per-session deep link, so cctop reads its local runtime database to find the project workspace the session belongs to and opens that workspace with the app — you still pick the conversation manually inside MiniMax Code.
 
 <details>
 <summary>Focus details and requirements</summary>

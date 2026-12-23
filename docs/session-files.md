@@ -4,6 +4,11 @@ cctop stores live session state as JSON files in `~/.cctop/sessions/`. The menub
 
 Session files are intentionally local and inspectable. Missing optional fields must be treated as their default values so older files continue to load.
 
+File naming is PID-keyed (`<pid>.json`) except for hosts that multiplex many
+conversations onto one process: Codex writes `codex-<session-id>.json` and
+MiniMax Code writes `minimax-<session-id>.json`. The `<harness>-` prefix also
+keeps those files out of the reader-side legacy UUID-file sweep.
+
 ## Identity
 
 ### `cctop_session_id`
@@ -65,6 +70,7 @@ may replace a PID-keyed record only through `SessionStart`-driven rotation.
 | Claude Code/Desktop | Yes when a UUID session reference is available | Claude session/transcript state preserves that UUID across resume. |
 | pi | Yes only when `getSessionId()` supplies a real UUID | Synthetic `pi-<pid>` fallback records remain separate. |
 | OpenCode | Not yet | The plugin intentionally uses a process-scoped synthetic reference until per-event session routing is reliable. |
+| MiniMax Code | Not yet | Session references are `mvs_`-prefixed strings, not UUIDs, so they fail the durable-evidence UUID check. Identity is record-local like OpenCode; the same conversation reopened as a new MiniMax session gets a new `mvs_` reference and a separate record. |
 
 Every new session record still receives a `cctop_session_id`. “Not yet” means
 that cctop cannot promise the same ID for a later reopened record.

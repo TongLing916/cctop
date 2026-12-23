@@ -117,6 +117,7 @@
 		SFF000010000000000000001 /* SessionFileFormatTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = SFF000020000000000000001 /* SessionFileFormatTests.swift */; };
 		STS000010000000000000001 /* SessionTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = STS000020000000000000001 /* SessionTestSupport.swift */; };
 		CTAL00010000000000000001 /* CodexThreadArchiveLookupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CTAL00020000000000000001 /* CodexThreadArchiveLookupTests.swift */; };
+		MSST00010000000000000001 /* MinimaxSessionStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = MSST00020000000000000001 /* MinimaxSessionStoreTests.swift */; };
 		CDAL00010000000000000001 /* ClaudeDesktopSessionArchiveLookupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDAL00020000000000000001 /* ClaudeDesktopSessionArchiveLookupTests.swift */; };
 		SDT000010000000000000001 /* SessionDedupTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = SDT000020000000000000001 /* SessionDedupTests.swift */; };
 		SLT000010000000000000001 /* SessionLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = SLT000020000000000000001 /* SessionLifecycleTests.swift */; };
@@ -175,6 +176,7 @@
 		CTS000010000000000000001 /* CodexThreadStateTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = CTS000020000000000000001 /* CodexThreadStateTypes.swift */; };
 		CDA000010000000000000001 /* ClaudeDesktopSessionArchiveLookup.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDA000020000000000000001 /* ClaudeDesktopSessionArchiveLookup.swift */; };
 		CDRP00010000000000000001 /* CodexDesktopRuntimeProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDRP00020000000000000001 /* CodexDesktopRuntimeProbe.swift */; };
+		MSS000010000000000000001 /* MinimaxSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = MSS000020000000000000001 /* MinimaxSessionStore.swift */; };
 		SMA000010000000000000001 /* SessionManager+Archive.swift in Sources */ = {isa = PBXBuildFile; fileRef = SMA000020000000000000001 /* SessionManager+Archive.swift */; };
 		SML000010000000000000001 /* SessionManager+Loading.swift in Sources */ = {isa = PBXBuildFile; fileRef = SML000020000000000000001 /* SessionManager+Loading.swift */; };
 		SMN000010000000000000001 /* SessionManager+Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = SMN000020000000000000001 /* SessionManager+Notifications.swift */; };
@@ -229,6 +231,7 @@
 		CTS000020000000000000001 /* CodexThreadStateTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexThreadStateTypes.swift; sourceTree = "<group>"; };
 		CDA000020000000000000001 /* ClaudeDesktopSessionArchiveLookup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeDesktopSessionArchiveLookup.swift; sourceTree = "<group>"; };
 		CDRP00020000000000000001 /* CodexDesktopRuntimeProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexDesktopRuntimeProbe.swift; sourceTree = "<group>"; };
+		MSS000020000000000000001 /* MinimaxSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinimaxSessionStore.swift; sourceTree = "<group>"; };
 		SMA000020000000000000001 /* SessionManager+Archive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SessionManager+Archive.swift"; sourceTree = "<group>"; };
 		SML000020000000000000001 /* SessionManager+Loading.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SessionManager+Loading.swift"; sourceTree = "<group>"; };
 		SMN000020000000000000001 /* SessionManager+Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SessionManager+Notifications.swift"; sourceTree = "<group>"; };
@@ -310,6 +313,7 @@
 		SFF000020000000000000001 /* SessionFileFormatTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionFileFormatTests.swift; sourceTree = "<group>"; };
 		STS000020000000000000001 /* SessionTestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionTestSupport.swift; sourceTree = "<group>"; };
 		CTAL00020000000000000001 /* CodexThreadArchiveLookupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexThreadArchiveLookupTests.swift; sourceTree = "<group>"; };
+		MSST00020000000000000001 /* MinimaxSessionStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinimaxSessionStoreTests.swift; sourceTree = "<group>"; };
 		CDAL00020000000000000001 /* ClaudeDesktopSessionArchiveLookupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeDesktopSessionArchiveLookupTests.swift; sourceTree = "<group>"; };
 		SDT000020000000000000001 /* SessionDedupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionDedupTests.swift; sourceTree = "<group>"; };
 		SLT000020000000000000001 /* SessionLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionLifecycleTests.swift; sourceTree = "<group>"; };
@@ -413,6 +417,7 @@
 				CTS000020000000000000001 /* CodexThreadStateTypes.swift */,
 				CDA000020000000000000001 /* ClaudeDesktopSessionArchiveLookup.swift */,
 				CDRP00020000000000000001 /* CodexDesktopRuntimeProbe.swift */,
+				MSS000020000000000000001 /* MinimaxSessionStore.swift */,
 				SMA000020000000000000001 /* SessionManager+Archive.swift */,
 				SML000020000000000000001 /* SessionManager+Loading.swift */,
 				SMN000020000000000000001 /* SessionManager+Notifications.swift */,
@@ -575,6 +580,7 @@
 				SFF000020000000000000001 /* SessionFileFormatTests.swift */,
 				STS000020000000000000001 /* SessionTestSupport.swift */,
 				CTAL00020000000000000001 /* CodexThreadArchiveLookupTests.swift */,
+				MSST00020000000000000001 /* MinimaxSessionStoreTests.swift */,
 				CDAL00020000000000000001 /* ClaudeDesktopSessionArchiveLookupTests.swift */,
 				SDT000020000000000000001 /* SessionDedupTests.swift */,
 				SLT000020000000000000001 /* SessionLifecycleTests.swift */,
@@ -757,6 +763,7 @@
 				CTS000010000000000000001 /* CodexThreadStateTypes.swift in Sources */,
 				CDA000010000000000000001 /* ClaudeDesktopSessionArchiveLookup.swift in Sources */,
 				CDRP00010000000000000001 /* CodexDesktopRuntimeProbe.swift in Sources */,
+				MSS000010000000000000001 /* MinimaxSessionStore.swift in Sources */,
 				SMA000010000000000000001 /* SessionManager+Archive.swift in Sources */,
 				SML000010000000000000001 /* SessionManager+Loading.swift in Sources */,
 				SMN000010000000000000001 /* SessionManager+Notifications.swift in Sources */,
@@ -884,6 +891,7 @@
 				SFF000010000000000000001 /* SessionFileFormatTests.swift in Sources */,
 				STS000010000000000000001 /* SessionTestSupport.swift in Sources */,
 				CTAL00010000000000000001 /* CodexThreadArchiveLookupTests.swift in Sources */,
+				MSST00010000000000000001 /* MinimaxSessionStoreTests.swift in Sources */,
 				CDAL00010000000000000001 /* ClaudeDesktopSessionArchiveLookupTests.swift in Sources */,
 				SDT000010000000000000001 /* SessionDedupTests.swift in Sources */,
 				SLT000010000000000000001 /* SessionLifecycleTests.swift in Sources */,

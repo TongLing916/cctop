@@ -147,9 +147,9 @@ final class SnapshotTests: XCTestCase {
     }
 
     /// Renders the EmptyStateView in its first-run "nothing installed yet" form
-    /// — all four supported agents (Claude Code/Desktop, opencode, pi, Codex CLI/Desktop) detected
-    /// on the machine with their respective install CTAs — for use in the README
-    /// and marketing site. Shows the full breadth of agent support in one shot.
+    /// — all five supported agents (Claude Code/Desktop, opencode, pi, Codex CLI/Desktop,
+    /// MiniMax Code) detected on the machine with their respective install CTAs — for use
+    /// in the README and marketing site. Shows the full breadth of agent support in one shot.
     ///
     /// Run with:
     ///   make snapshots
@@ -164,6 +164,9 @@ final class SnapshotTests: XCTestCase {
         pm.codexInstalled = false
         pm.codexConfigExists = true
         pm.codexNeedsUpdate = false
+        pm.minimaxInstalled = false
+        pm.minimaxConfigExists = true
+        pm.minimaxNeedsUpdate = false
         let view = EmptyStateView(pluginManager: pm)
         try renderScreenshot(view: view, colorScheme: .light, filename: "empty-state-light.png")
         try renderScreenshot(view: view, colorScheme: .dark, filename: "empty-state-dark.png")
@@ -180,6 +183,9 @@ final class SnapshotTests: XCTestCase {
         pm.codexInstalled = false
         pm.codexConfigExists = true
         pm.codexNeedsUpdate = false
+        pm.minimaxInstalled = false
+        pm.minimaxConfigExists = true
+        pm.minimaxNeedsUpdate = false
 
         let view = SettingsSection(updater: DisabledUpdater(), pluginManager: pm)
         try renderScreenshot(view: view, colorScheme: .light, filename: "onboarding-settings-light.png", width: 360)

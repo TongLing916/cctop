@@ -17,6 +17,9 @@ class PluginManager: ObservableObject {
     @Published var codexConfigExists: Bool = false
     @Published var codexHookStatus: CodexHookStatus = .notInstalled
     @Published var codexLegacyConfigKey: Bool = false
+    @Published var minimaxInstalled: Bool = false
+    @Published var minimaxNeedsUpdate: Bool = false
+    @Published var minimaxConfigExists: Bool = false
     @Published var sdConfigExists: Bool = false
     @Published var sdInstalled: Bool = false
     @Published var sdNeedsUpdate: Bool = false
@@ -28,6 +31,7 @@ class PluginManager: ObservableObject {
     private let ocPluginPath: URL
     private let piPluginPath: URL
     private let ccPluginCacheDir: URL
+    private let minimaxPluginDir: URL
     private let sdAppSupportDir: URL
     private var streamDeckRestartTask: Task<Void, Never>?
     nonisolated static let ccOrphanedMarker = ".orphaned_at"
@@ -56,6 +60,9 @@ class PluginManager: ObservableObject {
         self.ccPluginCacheDir = homeDirectory.appendingPathComponent(
             ".claude/plugins/cache/cctop/cctop"
         )
+        self.minimaxPluginDir = homeDirectory.appendingPathComponent(
+            ".minimax/plugins/cctop"
+        )
         self.sdAppSupportDir = homeDirectory.appendingPathComponent(
             "Library/Application Support/com.elgato.StreamDeck"
         )
@@ -81,6 +88,12 @@ class PluginManager: ObservableObject {
         let piConfigDir = homeDirectory.appendingPathComponent(".pi")
         piConfigExists = fm.fileExists(atPath: piConfigDir.path)
         piInstalled = fm.fileExists(atPath: piPluginPath.path)
+
+        let minimaxConfigDir = homeDirectory.appendingPathComponent(".minimax")
+        minimaxConfigExists = fm.fileExists(atPath: minimaxConfigDir.path)
+        let minimaxManifestPath = minimaxPluginDir.appendingPathComponent(Self.ccPluginManifestPath)
+        minimaxInstalled = fm.fileExists(atPath: minimaxManifestPath.path)
+        minimaxNeedsUpdate = minimaxInstalled && Self.minimaxInstallOutdated(at: minimaxPluginDir)
 
         sdConfigExists = fm.fileExists(atPath: sdAppSupportDir.path)
         let installedManifest = sdPluginDestination.appendingPathComponent("manifest.json")
@@ -201,6 +214,74 @@ class PluginManager: ObservableObject {
 
     func removePiPlugin() -> Bool {
         removeBundledPlugin(path: piPluginPath, name: "pi")
+    }
+
+    // MARK: - MiniMax Code
+
+    /// MiniMax Code discovers Claude-format plugins under `~/.minimax/plugins/`,
+    /// so the install is a plain three-file drop (manifest, hooks, shim). No
+    /// trust step and no config merge — local plugins are enabled by default.
+    func installMinimaxPlugin() -> Bool {
+        defer { refresh() }
+        guard let manifest = Self.loadBundledResource(name: "minimax-manifest", ext: "json"),
+              let hooks = Self.loadBundledResource(name: "minimax-hooks", ext: "json"),
+              let shim = Self.loadBundledResource(name: "minimax-shim", ext: "sh") else {
+            return false
+        }
+        do {
+            let fm = FileManager.default
+            try fm.createDirectory(
+                at: minimaxPluginDir.appendingPathComponent(".claude-plugin"),
+                withIntermediateDirectories: true
+            )
+            try fm.createDirectory(
+                at: minimaxPluginDir.appendingPathComponent("hooks"),
+                withIntermediateDirectories: true
+            )
+            try manifest.write(
+                to: minimaxPluginDir.appendingPathComponent(Self.ccPluginManifestPath),
+                options: .atomic
+            )
+            let hooksDestination = minimaxPluginDir.appendingPathComponent("hooks/hooks.json")
+            try hooks.write(to: hooksDestination, options: .atomic)
+            let shimDestination = minimaxPluginDir.appendingPathComponent("hooks/run-hook.sh")
+            try shim.write(to: shimDestination, options: .atomic)
+            try fm.setAttributes([.posixPermissions: 0o755], ofItemAtPath: shimDestination.path)
+            logger.info("Installed MiniMax Code plugin to \(self.minimaxPluginDir.path, privacy: .public)")
+            return true
+        } catch {
+            logger.error("Failed to install MiniMax Code plugin: \(error, privacy: .public)")
+            return false
+        }
+    }
+
+    func removeMinimaxPlugin() -> Bool {
+        defer { refresh() }
+        do {
+            try FileManager.default.removeItem(at: minimaxPluginDir)
+            logger.info("Removed MiniMax Code plugin from \(self.minimaxPluginDir.path, privacy: .public)")
+            return true
+        } catch {
+            logger.error("Failed to remove MiniMax Code plugin: \(error, privacy: .public)")
+            return false
+        }
+    }
+
+    private static func minimaxInstallOutdated(at pluginDir: URL) -> Bool {
+        let files: [(resource: String, ext: String, relative: String)] = [
+            ("minimax-manifest", "json", ".claude-plugin/plugin.json"),
+            ("minimax-hooks", "json", "hooks/hooks.json"),
+            ("minimax-shim", "sh", "hooks/run-hook.sh"),
+        ]
+        for file in files {
+            guard let bundled = loadBundledResource(name: file.resource, ext: file.ext),
+                  let installed = try? Data(contentsOf: pluginDir.appendingPathComponent(file.relative))
+            else {
+                return true
+            }
+            if bundled != installed { return true }
+        }
+        return false
     }
 }
 

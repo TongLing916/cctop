@@ -291,6 +291,9 @@ private func loadOrCreateSession(
         if existing.isCodex, fresh.isCodex, sameConversation {
             return (existing, false)
         }
+        if existing.isMinimax, fresh.isMinimax, sameConversation {
+            return (existing, false)
+        }
         guard canReplaceDecodedSessionFile(existing: existing, fresh: fresh, event: event) else {
             throw SessionLoadError.decodedReplacementRefused(
                 existingSessionId: existing.sessionId,
@@ -370,6 +373,7 @@ private func logSessionLoadFailureOnce(hookName: String, sessionPath: String, er
 private func canReplaceDecodedSessionFile(existing: SessionData, fresh: SessionData, event: HookEvent) -> Bool {
     guard event == .sessionStart else { return false }
     guard existing.source != SessionData.codexSource, fresh.source != SessionData.codexSource else { return false }
+    guard existing.source != SessionData.minimaxSource, fresh.source != SessionData.minimaxSource else { return false }
     guard !HookHandler.hasTrustedClaudeDesktopBundle(existing),
           !HookHandler.hasTrustedClaudeDesktopBundle(fresh) else {
         return false
@@ -380,12 +384,15 @@ private func canReplaceDecodedSessionFile(existing: SessionData, fresh: SessionD
 // MARK: - Session File Naming
 
 /// The single writer-side source of truth for session file naming. Files are keyed by
-/// PID, except Codex where one host process can emit hooks for multiple conversations.
-/// The `codex-` prefix also keeps Codex files out of the reader-side legacy UUID-file
-/// sweep (`SessionManager.isLegacyUUIDFilename`) — keep both sides in sync.
+/// PID, except Codex and MiniMax Code where one host process can emit hooks for multiple
+/// conversations. The `<harness>-` prefix also keeps those files out of the reader-side
+/// legacy UUID-file sweep (`SessionManager.isLegacyUUIDFilename`) — keep both sides in sync.
 func sessionFileName(input: HookInput, pid: UInt32, safeSessionId: String) -> String {
     if input.resolvedHarnessName == SessionData.codexSource {
         return "codex-\(safeSessionId).json"
+    }
+    if input.resolvedHarnessName == SessionData.minimaxSource {
+        return "minimax-\(safeSessionId).json"
     }
     return "\(pid).json"
 }

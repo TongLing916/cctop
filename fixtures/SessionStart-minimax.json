@@ -1,0 +1,10 @@
+{
+  "session_id": "mvs_0123456789abcdef0123456789abcdef",
+  "cwd": "/tmp/test-project",
+  "hook_event_name": "SessionStart",
+  "harness_name": "minimax",
+  "source": "startup",
+  "transcript_path": "/Users/tester/.minimax/projects/-tmp-test-project/mvs_0123456789abcdef0123456789abcdef.jsonl",
+  "permission_mode": "default",
+  "session_name": "Fix login bug"
+}

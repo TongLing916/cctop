@@ -274,4 +274,11 @@ extension Color {
         })
     }
 
+    /// Source badge — MiniMax Code.
+    static var minimaxBadge: Color {
+        Color(nsColor: NSColor(name: nil) { appearance in
+            ThemeManager.shared.current.minimaxBadge.resolve(appearance)
+        })
+    }
+
 }

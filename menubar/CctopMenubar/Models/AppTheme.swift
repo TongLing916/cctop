@@ -43,6 +43,7 @@ enum AppTheme: String, CaseIterable, Identifiable, Hashable {
     var piBadge: ColorPair { Self.piBadges[self]! }
     var codexBadge: ColorPair { Self.codexBadges[self]! }
     var claudeDesktopBadge: ColorPair { Self.claudeDesktopBadges[self]! }
+    var minimaxBadge: ColorPair { Self.minimaxBadges[self]! }
 
     var segmentBackground: ColorPair { textPrimary.withAlpha(dark: 0.06, light: 0.06) }
     var segmentThumbBackground: ColorPair {
@@ -236,6 +237,16 @@ private extension AppTheme {
         .tokyoNight: ColorPair(dark: hex(0xE0, 0x5A, 0x70), light: hex(0xB0, 0x3A, 0x55)),
         .gruvbox: ColorPair(dark: hex(0xC2, 0x57, 0x00), light: hex(0x82, 0x2B, 0x00)),
         .nord: ColorPair(dark: hex(0xA3, 0x51, 0x58), light: hex(0x8A, 0x3F, 0x46)),
+    ]
+
+    // MiniMax Code — green hue family. Distinct from every other badge hue
+    // (CC purple, opencode blue, pi teal, codex gold, Claude Desktop warm)
+    // so the chip stays distinguishable at small sizes.
+    static let minimaxBadges: [AppTheme: ColorPair] = [
+        .claude: ColorPair(dark: hex(0x6F, 0xB8, 0x7A), light: hex(0x2F, 0x7D, 0x3C)),
+        .tokyoNight: ColorPair(dark: hex(0x9E, 0xD8, 0x8A), light: hex(0x3F, 0x7A, 0x2E)),
+        .gruvbox: ColorPair(dark: hex(0xB8, 0xBB, 0x26), light: hex(0x6F, 0x73, 0x14)),
+        .nord: ColorPair(dark: hex(0xA3, 0xBE, 0x8C), light: hex(0x4E, 0x7A, 0x35)),
     ]
 
 }

@@ -107,6 +107,24 @@ final class PluginManagerRefreshTests: XCTestCase {
         XCTAssertFalse(manager.ocNeedsUpdate)
         XCTAssertFalse(manager.piConfigExists)
         XCTAssertFalse(manager.piInstalled)
+        XCTAssertFalse(manager.minimaxConfigExists)
+        XCTAssertFalse(manager.minimaxInstalled)
+        XCTAssertFalse(manager.minimaxNeedsUpdate)
+    }
+
+    func testRefreshDetectsMinimaxPluginAndNeedsUpdate() throws {
+        let home = makeTempHome()
+        // Stage a minimax plugin whose manifest differs from the bundled resource,
+        // so detection finds it installed but the byte comparison reports an update.
+        try stage(home, file: ".minimax/plugins/cctop/.claude-plugin/plugin.json", contents: "{}")
+        try stage(home, file: ".minimax/plugins/cctop/hooks/hooks.json", contents: "{}")
+        try stage(home, file: ".minimax/plugins/cctop/hooks/run-hook.sh", contents: "#!/bin/sh\n")
+
+        let manager = withTemporaryHomeDirectory(home) { PluginManager(homeDirectory: home) }
+
+        XCTAssertTrue(manager.minimaxConfigExists)
+        XCTAssertTrue(manager.minimaxInstalled)
+        XCTAssertTrue(manager.minimaxNeedsUpdate)
     }
 
     func testInertManagerStartsWithAllFlagsFalse() {
@@ -128,6 +146,9 @@ final class PluginManagerRefreshTests: XCTestCase {
         XCTAssertFalse(manager.codexConfigExists)
         XCTAssertFalse(manager.codexLegacyConfigKey)
         XCTAssertEqual(manager.codexHookStatus, .notInstalled)
+        XCTAssertFalse(manager.minimaxInstalled)
+        XCTAssertFalse(manager.minimaxNeedsUpdate)
+        XCTAssertFalse(manager.minimaxConfigExists)
     }
 
     // MARK: - Helpers

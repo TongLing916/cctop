@@ -54,14 +54,14 @@
     },
     "harness_name":     {
       "type": "string",
-      "enum": ["cc", "codex", "opencode", "pi"],
+      "enum": ["cc", "codex", "opencode", "pi", "minimax"],
       "description": "Tool harness that produced this payload. Legacy plugins may still send this value in source."
     },
     "session_name":     { "type": "string", "description": "Display name for the session" }
   },
   "additionalProperties": true,
   "x-cctop": {
-    "harnesses": ["cc", "codex", "opencode", "pi"],
+    "harnesses": ["cc", "codex", "opencode", "pi", "minimax"],
     "binary_locations": [
       "~/.cctop/bin/cctop-hook",
       "/Applications/cctop.app/Contents/MacOS/cctop-hook",
@@ -110,6 +110,18 @@
         "PostToolUseFailure",
         "Stop",
         "PreCompact",
+        "PostCompact"
+      ],
+      "minimax": [
+        "SessionStart",
+        "UserPromptSubmit",
+        "PreToolUse",
+        "PostToolUse",
+        "PermissionRequest",
+        "Stop",
+        "PreCompact",
+        "SubagentStart",
+        "SubagentStop",
         "PostCompact"
       ]
     }

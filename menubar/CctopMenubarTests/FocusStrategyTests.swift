@@ -710,6 +710,76 @@ final class FocusStrategyTests: XCTestCase {
         )
     }
 
+    // MiniMax Code has no per-session deep link; jump degrades to honest app
+    // activation by bundle ID (activates the running app or launches it).
+    func testMinimaxWithoutTerminalInfoActivatesMinimaxApp() {
+        withMinimaxWorkspaceLookup(nil) {
+            var session = SessionData.mock(id: "mvs_test", project: "myapp", terminal: nil)
+            session.source = SessionData.minimaxSource
+
+            XCTAssertEqual(
+                resolveFocusStrategy(session: session, multiplexerOverride: nil),
+                .activateByBundleID(HostAppBundleID.minimaxDesktop)
+            )
+        }
+    }
+
+    func testMinimaxIgnoresLeakedCodexDesktopBundle() {
+        withMinimaxWorkspaceLookup(nil) {
+            var session = makeSession(
+                program: "", bundleId: HostAppBundleID.codexDesktop, sessionUuid: "mvs_test"
+            )
+            session.source = SessionData.minimaxSource
+
+            XCTAssertEqual(
+                resolveFocusStrategy(session: session, multiplexerOverride: nil),
+                .activateByBundleID(HostAppBundleID.minimaxDesktop)
+            )
+        }
+    }
+
+    // When MiniMax's runtime database maps the session to a real project
+    // workspace, the jump opens that workspace with the app instead of blind
+    // activation — the closest external approximation of the session itself.
+    func testMinimaxWithWorkspaceMappingOpensProjectWorkspace() throws {
+        let workspace = NSTemporaryDirectory() + "cctop-minimax-focus-\(UUID().uuidString)"
+        try FileManager.default.createDirectory(atPath: workspace, withIntermediateDirectories: true)
+        addTeardownBlock { try? FileManager.default.removeItem(atPath: workspace) }
+
+        withMinimaxWorkspaceLookup(workspace) {
+            var session = SessionData.mock(id: "mvs_test", project: "myapp", terminal: nil)
+            session.source = SessionData.minimaxSource
+
+            XCTAssertEqual(
+                resolveFocusStrategy(session: session, multiplexerOverride: nil),
+                .openWithApp(bundleID: HostAppBundleID.minimaxDesktop, target: workspace)
+            )
+        }
+    }
+
+    // A mapped workspace that no longer exists on disk falls back to activation.
+    func testMinimaxWithMissingWorkspaceFallsBackToActivation() {
+        withMinimaxWorkspaceLookup("/definitely/does/not/exist") {
+            var session = SessionData.mock(id: "mvs_test", project: "myapp", terminal: nil)
+            session.source = SessionData.minimaxSource
+
+            XCTAssertEqual(
+                resolveFocusStrategy(session: session, multiplexerOverride: nil),
+                .activateByBundleID(HostAppBundleID.minimaxDesktop)
+            )
+        }
+    }
+
+    private func withMinimaxWorkspaceLookup(
+        _ workspace: String?,
+        _ body: () throws -> Void
+    ) rethrows {
+        let previous = minimaxSessionWorkspaceLookup
+        minimaxSessionWorkspaceLookup = { _ in workspace }
+        defer { minimaxSessionWorkspaceLookup = previous }
+        try body()
+    }
+
     // MARK: - Unknown host bundle fallback
 
     func testUnknownTerminalBundleActivatesHostApp() {

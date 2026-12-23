@@ -55,6 +55,7 @@ extension JSONDecoder {
 enum HostAppBundleID {
     static let claudeDesktop = "com.anthropic.claudefordesktop"
     static let codexDesktop = "com.openai.codex"
+    static let minimaxDesktop = "com.minimax.agent.cn"
 }
 
 struct SubagentInfo: Codable, Equatable {
@@ -142,8 +143,11 @@ struct SessionData: Codable, Identifiable, Equatable {
     static let ccSource = "cc"
     static let opencodeSource = "opencode"
     static let piSource = "pi"
+    /// Harness id the MiniMax Code plugin shim passes (`--harness minimax`).
+    static let minimaxSource = "minimax"
 
     var isCodex: Bool { source == Self.codexSource }
+    var isMinimax: Bool { source == Self.minimaxSource }
 
     /// Whether persisted desktop bundle metadata can identify the host.
     /// Only Claude Desktop and nil-source legacy records trust this metadata.
@@ -158,11 +162,11 @@ struct SessionData: Codable, Identifiable, Equatable {
         }
     }
 
-    // Codex multiplexes many conversations onto one host process, so the PID is not unique
-    // per conversation — identify Codex sessions by session_id (matching their codex-<id>
-    // file key). Every other source runs one session per PID.
+    // Codex and MiniMax Code multiplex many conversations onto one host process, so the
+    // PID is not unique per conversation — identify those sessions by session_id (matching
+    // their <harness>-<id> file keys). Every other source runs one session per PID.
     var id: String {
-        if isCodex { return sessionId }
+        if isCodex || isMinimax { return sessionId }
         return pid.map { String($0) } ?? sessionId
     }
 
