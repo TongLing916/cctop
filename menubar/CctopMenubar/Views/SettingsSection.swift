@@ -451,21 +451,13 @@ struct ClaudeCodeInstallButton: View {
     }
 
     private var copyButton: some View {
-        Button {
+        AmberActionButton(label: "Copy Install Command") {
             NSPasteboard.copyToClipboard(PluginManager.ccInstallCommand)
             justCopied = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
                 justCopied = false
             }
-        } label: {
-            Text("Copy Install Command")
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(Color.accentButtonText)
-                .padding(.horizontal, 8).padding(.vertical, 3)
-                .background(Color.amber)
-                .clipShape(RoundedRectangle(cornerRadius: AppChrome.controlCornerRadius))
         }
-        .buttonStyle(.plain)
     }
 
     private var copiedPill: some View {
