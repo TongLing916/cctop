@@ -54,6 +54,24 @@ wait_for_test_host_exit() {
     return 1
 }
 
+remove_test_home() {
+    local volume device home_device
+    home_device=$(stat -f %d "$TEST_HOME") || return 1
+    # Xcode 26 can leave a read-only Metal disk image mounted inside HOME.
+    for volume in "$TEST_HOME"/Library/Developer/DVTDownloads/MetalToolchain/mounts/*; do
+        [[ -d "$volume" && ! -L "$volume" ]] || continue
+        device=$(stat -f %d "$volume") || return 1
+        if [[ "$device" != "$home_device" ]]; then
+            if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted ]]; then
+                echo "Leaving mounted test home for disposable runner teardown: $TEST_HOME" >&2
+                return 0
+            fi
+            hdiutil detach "$volume" || return 1
+        fi
+    done
+    rm -rf -- "$TEST_HOME"
+}
+
 cleanup() {
     local command_status=$?
     local cleanup_status=0
@@ -78,7 +96,7 @@ cleanup() {
     fi
 
     case "$TEST_HOME" in
-        "${TEMP_BASE%/}"/cctop-tests-*) rm -rf -- "$TEST_HOME" || cleanup_status=1 ;;
+        "${TEMP_BASE%/}"/cctop-tests-*) remove_test_home || cleanup_status=1 ;;
         *) cleanup_status=1 ;;
     esac
 
