@@ -18,6 +18,7 @@ Keep canonical repository guidance in this file. Pointer files, such as `CLAUDE.
 ## Required Development Rules
 
 - Do not change the user's tool configuration without explicit consent. This includes plugins, hooks, and settings files.
+- Treat installed app bundles as read-only. For metadata, use `scripts/read-app-info.sh "/Applications/MiniMax Code.app" CFBundleURLTypes json` or pass `CFBundleIdentifier raw` for a scalar. Never run `plutil -extract` or `-convert` directly on an installed plist. Without an output path, these operations can overwrite the input and invalidate the app signature.
 - Do not make a compatibility break that requires running sessions to restart before they can reconnect.
 - New features can remain unavailable to an existing session until that session restarts.
 - Treat `~/.cctop/sessions/*.json`, cctop logs, and client state as debugging evidence. A UI screenshot is only a symptom.

@@ -13,6 +13,8 @@ jobs:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
       - name: Install SwiftLint
         run: brew install swiftlint
+      - name: Verify read-only app metadata inspection
+        run: scripts/test-read-app-info.sh
       - name: SwiftLint
         run: swiftlint lint --strict
 
