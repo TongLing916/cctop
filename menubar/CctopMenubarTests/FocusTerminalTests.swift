@@ -105,6 +105,7 @@ final class FocusTerminalTests: XCTestCase {
             "OpenAI Codex",
             "opencode",
             "Codex WarpTerminal",
+            "MiniMax Code",
         ]
 
         for name in agentLikeNames {

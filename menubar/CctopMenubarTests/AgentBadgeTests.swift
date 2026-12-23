@@ -102,12 +102,28 @@ final class AgentBadgeTests: XCTestCase {
         XCTAssertEqual(session.agentBadge, .pi)
     }
 
+    func testMinimaxSource_returnsMinimax() {
+        let session = SessionData.mock(source: "minimax")
+        XCTAssertEqual(session.agentBadge, .minimax)
+    }
+
+    func testMinimaxSource_ignoresLeakedCodexDesktopBundle() {
+        // MiniMax Code's Electron host may leak a bundle ID into captured
+        // terminal metadata; the badge must follow the harness.
+        let session = SessionData.mock(
+            terminal: TerminalInfo(bundleId: "com.openai.codex"),
+            source: "minimax"
+        )
+        XCTAssertEqual(session.agentBadge, .minimax)
+    }
+
     func testIsDesktopOnlyTrueForClaudeDesktop() {
         XCTAssertFalse(AgentBadge.cc.isDesktop)
         XCTAssertTrue(AgentBadge.claudeDesktop.isDesktop)
         XCTAssertFalse(AgentBadge.codex.isDesktop)
         XCTAssertFalse(AgentBadge.opencode.isDesktop)
         XCTAssertFalse(AgentBadge.pi.isDesktop)
+        XCTAssertFalse(AgentBadge.minimax.isDesktop)
     }
 
     func testLabel_matchesUIExpectation() {
@@ -116,5 +132,6 @@ final class AgentBadgeTests: XCTestCase {
         XCTAssertEqual(AgentBadge.codex.label, "Codex")
         XCTAssertEqual(AgentBadge.opencode.label, "OC")
         XCTAssertEqual(AgentBadge.pi.label, "Pi")
+        XCTAssertEqual(AgentBadge.minimax.label, "MiniMax")
     }
 }

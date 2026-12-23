@@ -14,6 +14,9 @@ build:
 	cp plugins/pi/cctop.ts $(DERIVED)/Build/Products/Debug/CctopMenubar.app/Contents/Resources/pi-plugin.ts
 	cp plugins/codex/cctop-shim.sh $(DERIVED)/Build/Products/Debug/CctopMenubar.app/Contents/Resources/codex-shim.sh
 	cp plugins/codex/hooks.json $(DERIVED)/Build/Products/Debug/CctopMenubar.app/Contents/Resources/codex-hooks.json
+	cp plugins/minimax/.claude-plugin/plugin.json $(DERIVED)/Build/Products/Debug/CctopMenubar.app/Contents/Resources/minimax-manifest.json
+	cp plugins/minimax/hooks/hooks.json $(DERIVED)/Build/Products/Debug/CctopMenubar.app/Contents/Resources/minimax-hooks.json
+	cp plugins/minimax/hooks/run-hook.sh $(DERIVED)/Build/Products/Debug/CctopMenubar.app/Contents/Resources/minimax-shim.sh
 	rm -rf $(DERIVED)/Build/Products/Debug/CctopMenubar.app/Contents/Resources/com.st0012.cctop.sdPlugin
 	cp -R plugins/streamdeck/com.st0012.cctop.sdPlugin $(DERIVED)/Build/Products/Debug/CctopMenubar.app/Contents/Resources/
 

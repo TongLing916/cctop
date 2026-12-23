@@ -339,6 +339,13 @@ private struct MonitoredToolsView: View {
                 toolDivider
                 CodexPluginRowView(pluginManager: pluginManager)
             }
+            if pluginManager.minimaxConfigExists {
+                toolDivider
+                PluginRowView(name: "MiniMax Code", installed: pluginManager.minimaxInstalled,
+                    needsUpdate: pluginManager.minimaxNeedsUpdate,
+                    install: { pluginManager.installMinimaxPlugin() },
+                    remove: { pluginManager.removeMinimaxPlugin() })
+            }
         }
     }
 

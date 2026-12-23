@@ -23,8 +23,10 @@ HOOK_INPUT_SWIFT = ROOT / "menubar/CctopMenubar/Hook/HookInput.swift"
 CODEX_INSTALLER_SWIFT = ROOT / "menubar/CctopMenubar/Services/CodexPluginInstaller.swift"
 CC_HOOKS_JSON = ROOT / "plugins/cctop/hooks/hooks.json"
 CODEX_HOOKS_JSON = ROOT / "plugins/codex/hooks.json"
+MINIMAX_HOOKS_JSON = ROOT / "plugins/minimax/hooks/hooks.json"
 CC_SHIM = ROOT / "plugins/cctop/hooks/run-hook.sh"
 CODEX_SHIM = ROOT / "plugins/codex/cctop-shim.sh"
+MINIMAX_SHIM = ROOT / "plugins/minimax/hooks/run-hook.sh"
 OPENCODE_PLUGIN = ROOT / "plugins/opencode/plugin.js"
 PI_PLUGIN = ROOT / "plugins/pi/cctop.ts"
 
@@ -243,6 +245,7 @@ def plugin_contract(harnesses: set[str], harness_events: dict[str, set[str]], er
     plugin_ids = set()
     plugin_ids |= cli_harness_args(CC_SHIM)
     plugin_ids |= cli_harness_args(CODEX_SHIM)
+    plugin_ids |= cli_harness_args(MINIMAX_SHIM)
     plugin_ids |= payload_harness_names(OPENCODE_PLUGIN)
     plugin_ids |= payload_harness_names(PI_PLUGIN)
     compare_sets("plugin harness IDs", harnesses, plugin_ids, errors)
@@ -252,6 +255,7 @@ def plugin_contract(harnesses: set[str], harness_events: dict[str, set[str]], er
         "codex": hooks_json_events(CODEX_HOOKS_JSON, errors),
         "opencode": call_hook_events(OPENCODE_PLUGIN),
         "pi": call_hook_events(PI_PLUGIN),
+        "minimax": hooks_json_events(MINIMAX_HOOKS_JSON, errors),
     }
     for harness, events in sorted(actual_events.items()):
         compare_sets(f"{harness} hook events", harness_events.get(harness, set()), events, errors)
@@ -276,7 +280,7 @@ def binary_location_contract(binary_locations: list[str], errors: list[str]) -> 
     ~/Applications check. Absolute locations must appear verbatim and not as the tail of
     a $HOME-prefixed path, so the ~/Applications entry cannot satisfy the bare one either.
     """
-    clients = [CC_SHIM, CODEX_SHIM, OPENCODE_PLUGIN, PI_PLUGIN]
+    clients = [CC_SHIM, CODEX_SHIM, MINIMAX_SHIM, OPENCODE_PLUGIN, PI_PLUGIN]
     for client in clients:
         text = read_text(client)
         for location in binary_locations:

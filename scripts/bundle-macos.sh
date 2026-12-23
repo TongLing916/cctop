@@ -65,6 +65,9 @@ cp "$REPO_ROOT/plugins/opencode/plugin.js" "$APP/Contents/Resources/opencode-plu
 cp "$REPO_ROOT/plugins/pi/cctop.ts" "$APP/Contents/Resources/pi-plugin.ts"
 cp "$REPO_ROOT/plugins/codex/cctop-shim.sh" "$APP/Contents/Resources/codex-shim.sh"
 cp "$REPO_ROOT/plugins/codex/hooks.json" "$APP/Contents/Resources/codex-hooks.json"
+cp "$REPO_ROOT/plugins/minimax/.claude-plugin/plugin.json" "$APP/Contents/Resources/minimax-manifest.json"
+cp "$REPO_ROOT/plugins/minimax/hooks/hooks.json" "$APP/Contents/Resources/minimax-hooks.json"
+cp "$REPO_ROOT/plugins/minimax/hooks/run-hook.sh" "$APP/Contents/Resources/minimax-shim.sh"
 cp -R "$REPO_ROOT/plugins/streamdeck/com.st0012.cctop.sdPlugin" "$APP/Contents/Resources/"
 
 # Ad-hoc sign (innermost first — no --deep)

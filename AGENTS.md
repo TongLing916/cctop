@@ -81,6 +81,10 @@ Runtime actions include:
 Use `$cctop-e2e-testing` to define risk-based runtime proof. Use `$cctop-restart` for a local restart request.
 
 - For app, hook, and integration source changes, use `make all` after you obtain the runtime lease.
+- A MiniMax session-jump test that opens MiniMax Code reads its runtime database
+  read-only (`MinimaxSessionStore`); never write to it, and quit MiniMax Code
+  gracefully — never SIGTERM/SIGKILL its Electron processes (macOS
+  code_sign_clone leak).
 - For documentation-only changes, run focused documentation verification. Do not run app or test-host work without a relevant risk.
 - For hook-contract changes, run `make contract`. The schema, fixtures, validators, and sources own hook-event inventories.
 - If feasible, add a failing regression test before you correct a bug.
@@ -112,6 +116,7 @@ All supported agent integrations call `cctop-hook`. Do not add a second session-
 | Codex CLI and Desktop | `source: "codex"`, session-ID-keyed file | Use the shared Codex lifecycle. Persisted desktop bundle metadata is not host evidence. |
 | opencode | `source: "opencode"`, PID-keyed file | Explicit source wins over inherited desktop bundle metadata. Process liveness controls lifecycle. |
 | pi | `source: "pi"`, PID-keyed file | Skip non-interactive sessions. Explicit source wins over inherited desktop bundle metadata. |
+| MiniMax Code | `source: "minimax"`, session-ID-keyed file | Claude-format plugin in `~/.minimax/plugins/`. One Electron host process multiplexes sessions. SessionEnd is intentionally unregistered: MiniMax fires it on a 30-minute idle timeout, which would prematurely end resumable sessions — lifecycle uses the shared Codex-style connection policy instead. Jump has no per-session deep link (verified against v3.1.29: `minimax-cn://` accepts only workspace/plugin/share/bunny/settings actions; the `sessionId` URL parameter is consumed exclusively by internally-opened session windows), so it opens the session's project workspace from `~/.minimax/v2/sqlite/runtime-state.sqlite` (`local_runtime_sessions.project_workspace_dir`, read-only) with the app, falling back to plain app activation. |
 
 Keep hook-event and client-event mappings out of this file. Update the contract sources and run `make contract` instead.
 

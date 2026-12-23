@@ -17,6 +17,8 @@ enum HostApp: CaseIterable {
     case claudeDesktop
     /// Codex Desktop runs sessions inside the app itself — no terminal, no editor.
     case codexDesktop
+    /// MiniMax Code (Electron) runs sessions inside the app itself — no terminal, no editor.
+    case minimaxDesktop
     case unknown
 
     /// Match a bundle identifier to a HostApp. Preferred over program name matching
@@ -59,7 +61,7 @@ enum HostApp: CaseIterable {
             return nil
         }
         let tokens = Set(name.lowercased().split { !$0.isLetter && !$0.isNumber }.map(String.init))
-        guard tokens.isDisjoint(with: ["claude", "codex", "opencode", "openai"]) else { return nil }
+        guard tokens.isDisjoint(with: ["claude", "codex", "opencode", "openai", "minimax"]) else { return nil }
 
         if tokens.contains("cursor") { return .cursor }
         if tokens.contains("windsurf") { return .windsurf }
@@ -87,7 +89,7 @@ enum HostApp: CaseIterable {
         case .vscode, .cursor, .windsurf, .zed,
              .iterm2, .warp, .terminal, .ghostty, .kitty:
             return true
-        case .cmux, .claudeDesktop, .codexDesktop, .unknown:
+        case .cmux, .claudeDesktop, .codexDesktop, .minimaxDesktop, .unknown:
             return false
         }
     }
@@ -106,6 +108,7 @@ enum HostApp: CaseIterable {
         case .cmux: return "cmux"
         case .claudeDesktop: return "Claude Desktop"
         case .codexDesktop: return "Codex Desktop"
+        case .minimaxDesktop: return "MiniMax Code"
         case .unknown: return "Unknown"
         }
     }
@@ -124,6 +127,7 @@ enum HostApp: CaseIterable {
         case .cmux: return "com.cmuxterm.app"
         case .claudeDesktop: return HostAppBundleID.claudeDesktop
         case .codexDesktop: return HostAppBundleID.codexDesktop
+        case .minimaxDesktop: return HostAppBundleID.minimaxDesktop
         case .unknown: return nil
         }
     }
@@ -142,7 +146,7 @@ enum HostApp: CaseIterable {
         case .ghostty: return "ghostty"
         case .kitty: return "kitty"
         case .cmux: return "cmux"
-        case .claudeDesktop, .codexDesktop, .unknown: return nil
+        case .claudeDesktop, .codexDesktop, .minimaxDesktop, .unknown: return nil
         }
     }
 
@@ -152,7 +156,7 @@ enum HostApp: CaseIterable {
             return "chevron.left.forwardslash.chevron.right"
         case .iterm2, .warp, .terminal, .ghostty, .kitty, .cmux, .unknown:
             return "terminal"
-        case .claudeDesktop, .codexDesktop:
+        case .claudeDesktop, .codexDesktop, .minimaxDesktop:
             return "sparkles"
         }
     }
@@ -162,7 +166,7 @@ enum HostApp: CaseIterable {
         switch self {
         case .vscode, .cursor, .windsurf, .zed: return true
         case .iterm2, .warp, .terminal, .ghostty, .kitty, .cmux,
-             .claudeDesktop, .codexDesktop, .unknown: return false
+             .claudeDesktop, .codexDesktop, .minimaxDesktop, .unknown: return false
         }
     }
 
@@ -170,7 +174,7 @@ enum HostApp: CaseIterable {
     /// trusted-bundle evidence; Codex lifecycle, archive, and history do not consume it as a category.
     var isDesktopApp: Bool {
         switch self {
-        case .claudeDesktop, .codexDesktop: return true
+        case .claudeDesktop, .codexDesktop, .minimaxDesktop: return true
         default: return false
         }
     }

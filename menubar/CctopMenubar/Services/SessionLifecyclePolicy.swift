@@ -33,7 +33,7 @@ enum SessionLifecyclePolicy {
         now: Date, windows: LifecycleWindows, desktopAppRunning: Bool? = nil
     ) -> SessionConnectionState {
         if session.endedAt != nil { return .disconnected }
-        if session.isCodex {
+        if session.isCodex || session.isMinimax {
             let recentlyActive = now.timeIntervalSince(session.lastActivity) < windows.active
             return processAlive || recentlyActive ? .connected : .disconnected
         }
@@ -49,9 +49,11 @@ enum SessionLifecyclePolicy {
         for session: SessionData, hostClass: SessionHostClass, processAlive: Bool,
         now: Date, windows: LifecycleWindows, desktopAppRunning: Bool? = nil
     ) -> SessionLifecycle {
-        // Codex has one absolute inactivity cap across every surface. Bundle, PID,
-        // desktop-app, and app-server evidence cannot keep a 14-day-old record alive.
-        if session.isCodex, now.timeIntervalSince(session.lastActivity) >= windows.retention {
+        // Codex and MiniMax Code have one absolute inactivity cap across every surface.
+        // Bundle, PID, desktop-app, and app-server evidence cannot keep a 14-day-old
+        // record alive.
+        if session.isCodex || session.isMinimax,
+           now.timeIntervalSince(session.lastActivity) >= windows.retention {
             return .finished
         }
         // Absolute idle age-cap for non-Codex desktop sessions (issue #155): past the retention
@@ -70,7 +72,7 @@ enum SessionLifecyclePolicy {
             desktopAppRunning: desktopAppRunning
         )
         if connection == .connected { return .active }
-        if session.isCodex { return .dormant }
+        if session.isCodex || session.isMinimax { return .dormant }
         guard hostClass == .desktop else { return .finished }
         guard let disconnectedAt = session.disconnectedAt else { return .dormant }
         return now.timeIntervalSince(disconnectedAt) <= windows.retention ? .dormant : .finished

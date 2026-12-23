@@ -19,6 +19,9 @@ enum SessionIdentityPolicy {
         if session.isCodex {
             return "codex:\(session.sessionId)"
         }
+        if session.isMinimax {
+            return "minimax:\(session.sessionId)"
+        }
         if session.hostClass == .desktop {
             return "desktop:\(session.sessionId)"
         }
@@ -47,9 +50,9 @@ enum SessionIdentityPolicy {
     }
 
     /// Identifier used by already-delivered pre-migration notifications with durable
-    /// Codex or desktop conversation identity. Process-scoped records are excluded.
+    /// Codex, MiniMax Code, or desktop conversation identity. Process-scoped records are excluded.
     static func legacyNotificationRequestIdentifier(for session: SessionData) -> String? {
-        guard session.isCodex || session.hostClass == .desktop,
+        guard session.isCodex || session.isMinimax || session.hostClass == .desktop,
               !notificationSessionID(for: session).isEmpty else { return nil }
         return "session-\(stableKey(for: session))"
     }
@@ -77,7 +80,7 @@ enum SessionIdentityPolicy {
         let matches = userSessions.filter { userSession in
             userSession.records.contains { record in
                 let data = record.data
-                return (data.isCodex || data.hostClass == .desktop)
+                return (data.isCodex || data.isMinimax || data.hostClass == .desktop)
                     && notificationSessionID(for: data) == sessionID
             }
         }
@@ -92,7 +95,7 @@ enum SessionIdentityPolicy {
     }
 
     private static func notificationSessionID(for session: SessionData) -> String {
-        if session.isCodex || session.hostClass == .desktop {
+        if session.isCodex || session.isMinimax || session.hostClass == .desktop {
             return session.sessionId
         }
         return session.id

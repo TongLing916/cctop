@@ -8,6 +8,7 @@ enum AgentBadge: Equatable {
     case codex
     case opencode
     case pi
+    case minimax       // MiniMax Code (Electron) app
 
     /// The single user-facing source label API for badge rendering.
     var label: String {
@@ -17,6 +18,7 @@ enum AgentBadge: Equatable {
         case .codex: return "Codex"
         case .opencode: return "OC"
         case .pi: return "Pi"
+        case .minimax: return "MiniMax"
         }
     }
 
@@ -34,6 +36,7 @@ extension SessionData {
     ///
     var agentBadge: AgentBadge {
         if isCodex { return .codex }
+        if isMinimax { return .minimax }
         if trustedHostApp == .claudeDesktop { return .claudeDesktop }
         switch source {
         case "opencode": return .opencode

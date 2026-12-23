@@ -326,6 +326,11 @@ final class SessionLifecycleTests: XCTestCase {
         XCTAssertEqual(SessionIdentityPolicy.stableKey(for: codex), "codex:codex-conversation")
         XCTAssertEqual(SessionIdentityPolicy.stableKey(for: desktop), "desktop:desktop-conversation")
         XCTAssertEqual(SessionIdentityPolicy.stableKey(for: terminal), "active:42")
+
+        var minimax = SessionData(sessionId: "minimax-conversation", projectPath: "/tmp/p", branch: "main", terminal: TerminalInfo())
+        minimax.source = "minimax"
+        minimax.pid = 42
+        XCTAssertEqual(SessionIdentityPolicy.stableKey(for: minimax), "minimax:minimax-conversation")
     }
 
     func testConnectionStateUsesEndedAtForAllHosts() {
@@ -406,6 +411,26 @@ final class SessionLifecycleTests: XCTestCase {
 
             XCTAssertEqual(life(disconnected, disconnected.hostClass, alive: true, desktopAppRunning: false), .active)
         }
+    }
+
+    /// MiniMax Code multiplexes conversations through one Electron host process, so it
+    /// shares the Codex-style source policy: connection from process liveness or recent
+    /// hook activity, dormant while disconnected, one absolute retention cap.
+    func testLifecycleMinimaxUsesCodexStylePolicy() {
+        var expired = lifeSession(source: SessionData.minimaxSource, agoSeconds: Self.retentionWin)
+        expired.terminal = TerminalInfo(bundleId: HostAppBundleID.minimaxDesktop)
+        XCTAssertEqual(expired.hostClass, .ambiguous)
+        XCTAssertEqual(life(expired, expired.hostClass, alive: true, desktopAppRunning: true), .finished)
+
+        var disconnected = lifeSession(source: SessionData.minimaxSource, agoSeconds: 600)
+        disconnected.terminal = TerminalInfo(bundleId: HostAppBundleID.minimaxDesktop)
+        XCTAssertEqual(life(disconnected, disconnected.hostClass, alive: false, desktopAppRunning: false), .dormant)
+        XCTAssertEqual(connection(disconnected, disconnected.hostClass, alive: false), .disconnected)
+
+        // Recent hook activity alone keeps the session connected even with no live PID.
+        var recentActivity = lifeSession(source: SessionData.minimaxSource, agoSeconds: 60)
+        XCTAssertEqual(connection(recentActivity, .ambiguous, alive: false), .connected)
+        XCTAssertEqual(life(recentActivity, .ambiguous, alive: false), .active)
     }
 
     func testCodexRetentionWindowIsFourteenDays() {

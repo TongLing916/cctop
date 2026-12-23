@@ -127,6 +127,7 @@ final class HookHandlerTests: XCTestCase {
     func testDesktopBundleIDsAreSharedWithHostApp() {
         XCTAssertEqual(HostApp.claudeDesktop.bundleID, HostAppBundleID.claudeDesktop)
         XCTAssertEqual(HostApp.codexDesktop.bundleID, HostAppBundleID.codexDesktop)
+        XCTAssertEqual(HostApp.minimaxDesktop.bundleID, HostAppBundleID.minimaxDesktop)
     }
 
     // MARK: - SessionStart creates idle session
@@ -1857,17 +1858,42 @@ final class HookHandlerTests: XCTestCase {
         ])
     }
 
+    /// MiniMax Code multiplexes conversations through one Electron host process, same
+    /// as Codex. Keyed by session_id (`minimax-` prefix), two concurrent conversations
+    /// (same host PID) get two files.
+    func testMinimax_keepsSeparateFilePerSessionId() throws {
+        let convoA = """
+        {"session_id":"mvs_aaaa1111bbbb2222cccc3333dddd4444","cwd":"/tmp/p","hook_event_name":"SessionStart","harness_name":"minimax"}
+        """
+        let convoB = """
+        {"session_id":"mvs_555566667777888899990000aaaabbbb","cwd":"/tmp/p","hook_event_name":"SessionStart","harness_name":"minimax"}
+        """
+        try handleHook(convoA, hookName: "SessionStart")
+        try handleHook(convoB, hookName: "SessionStart")
+
+        let files = try FileManager.default.contentsOfDirectory(atPath: sessionsDir)
+            .filter { $0.hasSuffix(".json") }.sorted()
+        XCTAssertEqual(files, [
+            "minimax-mvs_555566667777888899990000aaaabbbb.json",
+            "minimax-mvs_aaaa1111bbbb2222cccc3333dddd4444.json"
+        ])
+    }
+
     // MARK: - Session file naming contract
 
-    /// Pins the writer-side naming rule directly: Codex files are keyed by session id
-    /// (one host PID serves many conversations), everything else by PID. The codex-
-    /// prefix must also keep matching what SessionManager.isLegacyUUIDFilename skips.
+    /// Pins the writer-side naming rule directly: Codex and MiniMax Code files are keyed
+    /// by session id (one host PID serves many conversations), everything else by PID.
+    /// The `<harness>-` prefix must also keep matching what
+    /// SessionManager.isLegacyUUIDFilename skips.
     func testSessionFileNameKeysCodexBySessionIdAndOthersByPID() throws {
         func input(_ json: String) throws -> HookInput {
             try JSONDecoder().decode(HookInput.self, from: Data(json.utf8))
         }
         let codex = try input("""
         {"session_id":"thread-1","cwd":"/tmp/p","hook_event_name":"SessionStart","harness_name":"codex"}
+        """)
+        let minimax = try input("""
+        {"session_id":"thread-1","cwd":"/tmp/p","hook_event_name":"SessionStart","harness_name":"minimax"}
         """)
         let claude = try input("""
         {"session_id":"thread-1","cwd":"/tmp/p","hook_event_name":"SessionStart","harness_name":"cc"}
@@ -1877,7 +1903,10 @@ final class HookHandlerTests: XCTestCase {
         """)
 
         XCTAssertEqual(sessionFileName(input: codex, pid: 4242, safeSessionId: "thread-1"), "codex-thread-1.json")
+        XCTAssertEqual(sessionFileName(input: minimax, pid: 4242, safeSessionId: "thread-1"), "minimax-thread-1.json")
         XCTAssertEqual(sessionFileName(input: claude, pid: 4242, safeSessionId: "thread-1"), "4242.json")
         XCTAssertEqual(sessionFileName(input: legacy, pid: 4242, safeSessionId: "thread-1"), "4242.json")
+
+        XCTAssertFalse(SessionManager.isLegacyUUIDFilename("minimax-thread-1"))
     }
 }

@@ -18,6 +18,9 @@ files as cctop-owned artwork.
 Apple Terminal intentionally has no vendored icon here; use a text label unless
 Apple publishes a suitable reusable asset for this context.
 
+MiniMax Code likewise has no vendored icon; its README cell is a text label for
+the same reason.
+
 Ghostty's icon is included because it is used as a supported-tool identifier on
 the website, but upstream licensing/trademark signals are more restrictive than
 most of the other entries. Revisit this before using it in broader promotional

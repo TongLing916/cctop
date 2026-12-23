@@ -38,6 +38,25 @@ func resolveFocusStrategy(session: SessionData) -> FocusStrategy {
     resolveFocusStrategy(session: session, multiplexerOverride: nil)
 }
 
+/// MiniMax Code's session → project workspace mapping, read from the runtime
+/// database on the focus path. Injectable for tests; nil database degrades to
+/// plain app activation.
+var minimaxSessionWorkspaceLookup: (SessionData) -> String? = { session in
+    let store = MinimaxSessionStore(
+        databasePath: MinimaxSessionStore.candidateDatabasePaths().first ?? ""
+    )
+    guard case .loaded(let map) = store.load(workspaceDirsBySessionID: [session.sessionId]) else {
+        return nil
+    }
+    return map[session.sessionId]
+}
+
+/// The session's MiniMax workspace directory, when the runtime database maps it.
+func minimaxSessionWorkspaceDir(_ session: SessionData) -> String? {
+    guard session.isMinimax else { return nil }
+    return minimaxSessionWorkspaceLookup(session)
+}
+
 /// Resolve which strategy to use for jumping to a session, optionally using
 /// freshly resolved multiplexer metadata for legacy live sessions.
 /// Pure function — no AppKit side effects, fully testable.
@@ -55,8 +74,18 @@ func resolveFocusStrategy(
     let directHost = multiplexer?.isCmux == true ? HostApp.cmux : HostApp.from(editorName: program)
     let hasProgramEvidence = program?.isEmpty == false && program?.lowercased() != "codex"
     let hasDirectHostEvidence = hasProgramEvidence || terminal?.tty?.isEmpty == false || multiplexer != nil
+    // MiniMax Code has no per-session deep link. When its runtime database maps the
+    // session to a real project workspace, jump to that workspace with the app —
+    // the closest external approximation of opening the session itself. Otherwise
+    // fall back to plain app activation.
+    if session.isMinimax,
+       let workspace = minimaxSessionWorkspaceDir(session),
+       FileManager.default.fileExists(atPath: workspace) {
+        return .openWithApp(bundleID: HostAppBundleID.minimaxDesktop, target: workspace)
+    }
     let hostApp = verifiedHostApp ?? session.trustedHostApp ?? (hasDirectHostEvidence ? directHost : nil)
-        ?? (session.isCodex ? HostApp.codexDesktop : nil) ?? .unknown
+        ?? (session.isCodex ? HostApp.codexDesktop : nil)
+        ?? (session.isMinimax ? HostApp.minimaxDesktop : nil) ?? .unknown
     let target = session.workspaceFile ?? session.projectPath
 
     if hostApp == .cmux, let url = cmuxNavigationURL(multiplexer: multiplexer) {
